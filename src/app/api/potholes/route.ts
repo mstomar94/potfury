@@ -19,8 +19,9 @@ export async function POST(request: NextRequest) {
       { message: "Pothole reported successfully", id: result.insertedId },
       { status: 201 },
     );
-  } catch (error) {
-    console.error("Error reporting pothole:", error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("Error reporting pothole:", msg);
     return NextResponse.json(
       { message: "Failed to report pothole" },
       { status: 500 },
@@ -34,8 +35,9 @@ export async function GET() {
     const potholesCollection = db.collection("potholes");
     const potholes = await potholesCollection.find().toArray();
     return NextResponse.json(potholes);
-  } catch (error) {
-    console.error("Error fetching potholes:", error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching potholes:", msg);
     return NextResponse.json(
       { message: "Failed to fetch potholes" },
       { status: 500 },

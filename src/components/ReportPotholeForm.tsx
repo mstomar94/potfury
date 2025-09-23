@@ -111,7 +111,7 @@ export default function ReportPotholeForm({
       } else {
         setError('Failed to report pothole');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error reporting pothole:', error);
       setError('Error reporting pothole');
     }
