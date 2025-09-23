@@ -1,13 +1,14 @@
 // src/components/ReportPotholeForm.tsx
-import { LatLngTuple } from 'leaflet';
 import { PainValue } from '@/types/common';
-import { useState } from 'react';
-import { useErrorAlert } from '../context/ErrorAlertContext';
-import Slider from '@mui/material/Slider';
-import Box from '@mui/material/Box';
-import Alert from '@mui/material/Alert';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import CircularProgress from "@mui/material/CircularProgress";
+import Slider from '@mui/material/Slider';
+import { LatLngTuple } from 'leaflet';
+import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
+import { useErrorAlert } from '../context/ErrorAlertContext';
 
 const painValues: PainValue[] = [
   { value: 1, label: 'Slight Bump', emoji: '😐' },
@@ -70,6 +71,7 @@ export default function ReportPotholeForm({
   };
 
   const [success, setSuccess] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const { setError } = useErrorAlert();
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,6 +89,7 @@ export default function ReportPotholeForm({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSuccess(null);
+    setLoading(true);
     const formData = {
       id: uuidv4(),
       latitude: position[0],
@@ -106,14 +109,17 @@ export default function ReportPotholeForm({
         setSuccess('Pothole reported successfully!');
         setTimeout(() => {
           setSuccess(null);
+          setLoading(false);
           onClose();
         }, 1500);
       } else {
         setError('Failed to report pothole');
+        setLoading(false);
       }
     } catch (error: unknown) {
       console.error('Error reporting pothole:', error);
       setError('Error reporting pothole');
+      setLoading(false);
     }
   };
 
@@ -169,10 +175,13 @@ export default function ReportPotholeForm({
             {photo ? (
               <div className="flex flex-col items-center justify-center w-full p-3 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50">
                 <div className="mb-2">
+                  {/* Use <img> for local File blobs, because next/image can't preview createObjectURL blobs */}
                   <img
                     src={URL.createObjectURL(photo)}
                     alt="Uploaded"
                     className="w-24 h-24 object-cover rounded-md shadow"
+                    decoding="async"
+                    loading="lazy"
                   />
                 </div>
                 <button
@@ -196,9 +205,14 @@ export default function ReportPotholeForm({
           <div className="flex flex-col gap-2 mt-2">
             <button
               type="submit"
-              className="w-full bg-blue-500 text-white font-semibold p-2 rounded-xl hover:bg-blue-600 shadow transition"
+              className="w-full bg-blue-500 text-white font-semibold p-2 rounded-xl hover:bg-blue-600 shadow transition flex items-center justify-center"
+              disabled={loading}
             >
-              Report Pothole
+              {loading ? (
+                <CircularProgress size={20} thickness={5} color="inherit" />
+              ) : (
+                "Report Pothole"
+              )}
             </button>
             <button
               type="button"

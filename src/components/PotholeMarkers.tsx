@@ -1,4 +1,4 @@
-import { painRatingEmoji, Pothole, SetErrorHandler } from "@/types/common";
+import { HandleFixedFn, painRatingEmoji, Pothole, SetErrorHandler } from "@/types/common";
 import Drawer from "@mui/material/Drawer";
 import L from "leaflet";
 import { useState } from "react";
@@ -13,12 +13,7 @@ export default function PotholeMarkers({
   setPotholes,
 }: {
   setError: SetErrorHandler;
-  handleFixed: (
-    id: string,
-    setPotholes: React.Dispatch<React.SetStateAction<Pothole[]>>,
-    setSelectedPothole: React.Dispatch<React.SetStateAction<Pothole | null>>,
-    setError: SetErrorHandler
-  ) => void;
+  handleFixed: HandleFixedFn;
   handleUpvote: (
     id: string,
     setPotholes: React.Dispatch<React.SetStateAction<Pothole[]>>,

@@ -27,3 +27,19 @@ export const painRatingEmoji: Record<number, string> = {
 
 /** Map center types for consistency */
 export type SetLatLng = (position: LatLngTuple) => void;
+
+/** Handler types for pothole actions */
+export type HandleFixedFn = (
+  id: string,
+  setPotholes: React.Dispatch<React.SetStateAction<Pothole[]>>,
+  setSelectedPothole: React.Dispatch<React.SetStateAction<Pothole | null>>,
+  setError: SetErrorHandler,
+  fixed?: boolean
+) => Promise<void>;
+
+export type HandleUpvoteFn = (
+  id: string,
+  setPotholes: React.Dispatch<React.SetStateAction<Pothole[]>>,
+  setSelectedPothole: React.Dispatch<React.SetStateAction<Pothole | null>>,
+  setError: SetErrorHandler
+) => Promise<void>;

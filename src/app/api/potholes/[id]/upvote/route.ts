@@ -1,9 +1,11 @@
-import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { NextResponse } from "next/server";
 
-export async function POST(request: Request, contextPromise: Promise<{ params: { id: string } }>) {
-  const { params } = await contextPromise;
-  const { id } = await params;
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
   try {
     const db = await getDatabase();
     const potholes = db.collection("potholes");
@@ -19,7 +21,8 @@ export async function POST(request: Request, contextPromise: Promise<{ params: {
     }
 
     return NextResponse.json({ success: true, pothole: result });
-  } catch (error: any) {
-    return NextResponse.json({ error: error?.message ?? String(error) }, { status: 500 });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

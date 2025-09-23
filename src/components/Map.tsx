@@ -1,14 +1,14 @@
 // src/components/Map.tsx
 "use client";
 
-import { Pothole, SetLatLng } from "@/types/common";
+import { HandleFixedFn, HandleUpvoteFn, Pothole, SetLatLng } from "@/types/common";
 import L, { LatLngTuple } from "leaflet";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png?url";
 import markerIcon from "leaflet/dist/images/marker-icon.png?url";
 import markerShadow from "leaflet/dist/images/marker-shadow.png?url";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useState } from "react";
-import { MapContainer, Marker, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import { useErrorAlert } from "../context/ErrorAlertContext";
 import PotholeMarkers from "./PotholeMarkers";
 import ReportPotholeForm from "./ReportPotholeForm";
@@ -24,12 +24,12 @@ L.Icon.Default.mergeOptions({
 
 import MapEvents from "./MapEvents";
 
-const handleFixed = async (
-  id: string,
-  setPotholes: React.Dispatch<React.SetStateAction<Pothole[]>>,
-  setSelectedPothole: React.Dispatch<React.SetStateAction<Pothole | null>>,
-  setError: (msg: string | null) => void,
-  fixed: boolean = true
+const handleFixed: HandleFixedFn = async (
+  id,
+  setPotholes,
+  setSelectedPothole,
+  setError,
+  fixed = true
 ) => {
   try {
     const response = await fetch(`/api/potholes/${id}`, {
@@ -54,11 +54,11 @@ const handleFixed = async (
   }
 };
 
-const handleUpvote = async (
-  id: string,
-  setPotholes: React.Dispatch<React.SetStateAction<Pothole[]>>,
-  setSelectedPothole: React.Dispatch<React.SetStateAction<Pothole | null>>,
-  setError: (msg: string | null) => void
+const handleUpvote: HandleUpvoteFn = async (
+  id,
+  setPotholes,
+  setSelectedPothole,
+  setError
 ) => {
   try {
     const response = await fetch(`/api/potholes/${id}/upvote`, {
@@ -125,7 +125,15 @@ export default function Map({
     // eslint-disable-next-line
   }, []);
 
-  // When report mode, hide pothole markers; show ReportPotholeForm fixed to bottom
+  // Helper component to set the map instance in parent from child with proper leaflet/react-leaflet type
+  function MapReadyObserver() {
+    const mapInstance = useMap();
+    useEffect(() => {
+      setMap(mapInstance);
+    }, [mapInstance]);
+    return null;
+  }
+
   return (
     <div className="relative h-full w-full">
       <MapContainer
@@ -133,8 +141,8 @@ export default function Map({
         zoom={13}
         style={{ height: "100%", width: "100%" }}
         zoomControl={false}
-        whenReady={({ target }) => setMap(target)}
       >
+        <MapReadyObserver />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <Marker position={position} />
         {!reportFormOpen && (

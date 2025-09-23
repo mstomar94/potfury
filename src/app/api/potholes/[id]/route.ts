@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const db = await getDatabase();
     const potholesCollection = db.collection("potholes");
-    const id = params.id;
+    const id = (await context.params).id;
 
     const body = await request.json();
 
     // Only allow { fixed: true } update
     const result = await potholesCollection.updateOne(
-      { id },
+      { id }, 
       { $set: { fixed: body.fixed === true } }
     );
 
